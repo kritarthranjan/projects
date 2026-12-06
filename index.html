@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="A selection of projects and experiments by Kritarth Ranjan.">
+  <title>Projects — Kritarth Ranjan</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231f;
+      --muted: #64716b;
+      --paper: #f6f7f4;
+      --card: #fff;
+      --line: #e5e9e4;
+      --green: #276b4f;
+      --green-dark: #1c503b;
+      --mint: #dcefe4;
+      --shadow: 0 16px 45px #173a2910;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 750; letter-spacing: -.03em; text-decoration: none; }
+    .mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 15px; }
+    nav { display: flex; gap: 26px; align-items: center; font-size: 14px; color: var(--muted); }
+    nav a { text-decoration: none; }
+    nav a:hover, .text-link:hover { color: var(--green); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 1px solid var(--green); border-radius: 10px; background: var(--green); color: white; font-weight: 650; text-decoration: none; transition: .18s ease; }
+    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+    .button.secondary:hover { border-color: var(--green); color: var(--green); }
+    .hero { position: relative; overflow: hidden; padding: 94px 0 76px; }
+    .hero:after { content: ""; position: absolute; z-index: -1; width: 410px; height: 410px; right: -85px; top: 8px; border-radius: 50%; background: radial-gradient(circle, #ccebd8 0, #e8f3e8 43%, transparent 70%); opacity: .8; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow:before { content: ""; width: 8px; height: 8px; background: #64a77f; border-radius: 50%; }
+    h1 { max-width: 720px; margin: 17px 0 20px; font-size: clamp(48px, 7vw, 78px); line-height: 1.02; letter-spacing: -.065em; }
+    h1 span { color: var(--green); }
+    .intro { max-width: 590px; margin: 0; color: var(--muted); font-size: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 0 0 24px; }
+    h2 { margin: 0; font-size: 30px; letter-spacing: -.045em; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); }
+    .tools { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin: 0 0 20px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; }
+    .filter[aria-pressed="true"] { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    .search { width: min(280px, 100%); height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 13px; outline: none; background: white; font: inherit; font-size: 14px; }
+    .search:focus { border-color: var(--green); box-shadow: 0 0 0 3px #276b4f1c; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { display: flex; min-height: 244px; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px #173a2905; transition: transform .18s, box-shadow .18s, border-color .18s; }
+    .card:hover { transform: translateY(-4px); border-color: #c8d9cd; box-shadow: var(--shadow); }
+    .card-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .symbol { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: var(--mint); color: var(--green-dark); font-size: 15px; font-weight: 800; }
+    .tag { padding: 4px 9px; border-radius: 999px; background: #f0f3f0; color: #59665f; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .card h3 { margin: 19px 0 7px; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card-links { display: flex; gap: 17px; margin-top: auto; padding-top: 20px; font-size: 13px; font-weight: 700; }
+    .text-link { color: var(--green); text-decoration: none; }
+    .text-link span { display: inline-block; margin-left: 3px; transition: transform .18s; }
+    .text-link:hover span { transform: translate(2px, -2px); }
+    .empty { display: none; grid-column: 1/-1; padding: 40px 20px; text-align: center; color: var(--muted); }
+    .all-projects { display: flex; justify-content: center; margin: 32px 0 86px; }
+    .about { display: flex; justify-content: space-between; align-items: center; gap: 28px; padding: 28px; border-radius: 18px; background: #eaf1eb; }
+    .about h2 { font-size: 23px; }
+    .about p { max-width: 650px; margin: 6px 0 0; color: var(--muted); }
+    footer { display: flex; justify-content: space-between; gap: 15px; padding: 28px 0 34px; margin-top: 76px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer a { color: var(--green); text-decoration: none; }
+    [hidden] { display: none !important; }
+    @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { padding: 74px 0 62px; } }
+    @media (max-width: 560px) { .wrap { width: min(100% - 28px, 1120px); } header { height: 66px; } nav { gap: 13px; font-size: 12px; } nav .nav-about { display: none; } .hero { padding: 62px 0 50px; } .intro { font-size: 16px; } .section-head { align-items: start; flex-direction: column; } .tools { align-items: stretch; flex-direction: column-reverse; } .search { width: 100%; } .grid { grid-template-columns: 1fr; } .card { min-height: 220px; } .about { align-items: start; flex-direction: column; padding: 22px; } footer { flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/" aria-label="Kritarth Ranjan projects home"><span class="mark">K</span><span>Kritarth Ranjan</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a class="nav-about" href="#about">About</a>
+        <a href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">A small corner of the internet</div>
+        <h1>Ideas, built into <span>useful things.</span></h1>
+        <p class="intro">A collection of tools, experiments, and products I’ve made across AI, the web, and everyday problem-solving.</p>
+        <div class="hero-actions">
+          <a class="button" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/kritarthranjan?tab=repositories" target="_blank" rel="noreferrer">Browse all repositories ↗</a>
+        </div>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <div class="section-head">
+          <div><h2 id="projects-title">Selected projects</h2><p>Things I’m building, learning, and sharing.</p></div>
+        </div>
+        <div class="tools">
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI &amp; data</button>
+            <button class="filter" type="button" data-filter="web" aria-pressed="false">Web &amp; tools</button>
+          </div>
+          <label><span class="visually-hidden" hidden>Search projects</span><input class="search" type="search" id="search" placeholder="Search projects…" aria-label="Search projects"></label>
+        </div>
+        <div class="grid" id="project-grid" aria-live="polite">
+          <article class="card" data-category="ai" data-search="quorum research ai assistant sources citations fastapi langgraph">
+            <div class="card-top"><span class="symbol" aria-hidden="true">Q</span><span class="tag">AI · Research</span></div>
+            <h3>Quorum</h3><p>A research assistant that cross-checks sources and writes cited answers with confidence scores.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/Quorum" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="ai" data-search="aimarklens ai image text metadata c2pa watermark analysis">
+            <div class="card-top"><span class="symbol" aria-hidden="true">A</span><span class="tag">AI · Analysis</span></div>
+            <h3>AIMarkLens</h3><p>Inspect images and text for AI metadata, Content Credentials, and watermark signals.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/AIMarkLens" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="ai" data-search="aethervexa ai watermark provenance windows">
+            <div class="card-top"><span class="symbol" aria-hidden="true">A</span><span class="tag">AI · Windows</span></div>
+            <h3>AETHERVEXA</h3><p>A Windows tool for AI watermark and content-provenance analysis.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/AETHERVEXA" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="web" data-search="clock time weather web app">
+            <div class="card-top"><span class="symbol" aria-hidden="true">◷</span><span class="tag">Web · Utility</span></div>
+            <h3>Clock</h3><p>A clean, full-screen clock with date, weather, and light and dark themes.</p>
+            <div class="card-links"><a class="text-link" href="/clock/">Open project <span>↗</span></a><a class="text-link" href="https://github.com/kritarthranjan/Clock" target="_blank" rel="noreferrer">Source <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="web" data-search="jobmatch ai resume job browser extension privacy local">
+            <div class="card-top"><span class="symbol" aria-hidden="true">J</span><span class="tag">Web · Privacy</span></div>
+            <h3>JobMatch-AI</h3><p>A private browser extension that compares a job post with your resume on-device.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/JobMatch-AI" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="ai" data-search="quicdraw ai diffusion sketches machine learning">
+            <div class="card-top"><span class="symbol" aria-hidden="true">Q</span><span class="tag">AI · Creative</span></div>
+            <h3>QuicDraw-AI</h3><p>A compact diffusion model that creates tiny Quick, Draw! style sketches.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/QuicDraw-AI" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="web" data-search="sendit private cloud drive file sharing self hosted">
+            <div class="card-top"><span class="symbol" aria-hidden="true">S</span><span class="tag">Web · Self-hosted</span></div>
+            <h3>Sendit</h3><p>A self-hosted private cloud drive for storing, sharing, and managing files.</p>
+            <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/sendit" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
+          </article>
+          <article class="card" data-category="web" data-search="graphic designer app creative design">
+            <div class="card-top"><span class="symbol" aria-hidden="true">D</span><span class="tag">Web · Creative</span></div>
+            <h3>DesignerSonā</h3><p>A browser-based creative tool for exploring and making visual designs.</p>
+            <div class="card-links"><a class="text-link" href="https://designersona.vercel.app" target="_blank" rel="noreferrer">Live site <span>↗</span></a><a class="text-link" href="https://github.com/kritarthranjan/graphic-designer-app" target="_blank" rel="noreferrer">Source <span>↗</span></a></div>
+          </article>
+        </div>
+        <p class="empty" id="empty">No projects match that search. Try another word.</p>
+        <div class="all-projects"><a class="button secondary" href="https://github.com/kritarthranjan?tab=repositories" target="_blank" rel="noreferrer">See all projects on GitHub ↗</a></div>
+      </section>
+
+      <section class="about" id="about">
+        <div><h2>Built with curiosity.</h2><p>I like turning questions into practical tools—from thoughtful AI experiments to small web apps that make everyday tasks easier.</p></div>
+        <a class="button" href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">More about my work ↗</a>
+      </section>
+    </main>
+
+    <footer><span>Made by Kritarth Ranjan</span><a href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">Find me on GitHub ↗</a></footer>
+  </div>
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const filters = [...document.querySelectorAll('.filter')];
+    const search = document.getElementById('search');
+    const empty = document.getElementById('empty');
+    let category = 'all';
+
+    function updateProjects() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const match = (category === 'all' || card.dataset.category === category) && card.dataset.search.includes(query);
+        card.hidden = !match;
+        visible += Number(match);
+      }
+      empty.style.display = visible ? 'none' : 'block';
+    }
+
+    filters.forEach(button => button.addEventListener('click', () => {
+      category = button.dataset.filter;
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      updateProjects();
+    }));
+    search.addEventListener('input', updateProjects);
+  </script>
+</body>
+</html>
