@@ -62,6 +62,7 @@
     .text-link { color: var(--green); text-decoration: none; }
     .text-link span { display: inline-block; margin-left: 3px; transition: transform .18s; }
     .text-link:hover span { transform: translate(2px, -2px); }
+    .pages-status { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
     .empty { display: none; grid-column: 1/-1; padding: 40px 20px; text-align: center; color: var(--muted); }
     .all-projects { display: flex; justify-content: center; margin: 32px 0 86px; }
     .about { display: flex; justify-content: space-between; align-items: center; gap: 28px; padding: 28px; border-radius: 18px; background: #eaf1eb; }
@@ -99,7 +100,7 @@
 
       <section id="projects" aria-labelledby="projects-title">
         <div class="section-head">
-          <div><h2 id="projects-title">Selected projects</h2><p>Things I’m building, learning, and sharing.</p></div>
+          <div><h2 id="projects-title">Projects</h2><p>Featured work and every published GitHub Pages site.</p></div>
         </div>
         <div class="tools">
           <div class="filters" role="group" aria-label="Filter projects">
@@ -125,11 +126,6 @@
             <h3>AETHERVEXA</h3><p>A Windows tool for AI watermark and content-provenance analysis.</p>
             <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/AETHERVEXA" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
           </article>
-          <article class="card" data-category="web" data-search="clock time weather web app">
-            <div class="card-top"><span class="symbol" aria-hidden="true">◷</span><span class="tag">Web · Utility</span></div>
-            <h3>Clock</h3><p>A clean, full-screen clock with date, weather, and light and dark themes.</p>
-            <div class="card-links"><a class="text-link" href="/clock/">Open project <span>↗</span></a><a class="text-link" href="https://github.com/kritarthranjan/Clock" target="_blank" rel="noreferrer">Source <span>↗</span></a></div>
-          </article>
           <article class="card" data-category="web" data-search="jobmatch ai resume job browser extension privacy local">
             <div class="card-top"><span class="symbol" aria-hidden="true">J</span><span class="tag">Web · Privacy</span></div>
             <h3>JobMatch-AI</h3><p>A private browser extension that compares a job post with your resume on-device.</p>
@@ -145,12 +141,8 @@
             <h3>Sendit</h3><p>A self-hosted private cloud drive for storing, sharing, and managing files.</p>
             <div class="card-links"><a class="text-link" href="https://github.com/kritarthranjan/sendit" target="_blank" rel="noreferrer">Source code <span>↗</span></a></div>
           </article>
-          <article class="card" data-category="web" data-search="graphic designer app creative design">
-            <div class="card-top"><span class="symbol" aria-hidden="true">D</span><span class="tag">Web · Creative</span></div>
-            <h3>DesignerSonā</h3><p>A browser-based creative tool for exploring and making visual designs.</p>
-            <div class="card-links"><a class="text-link" href="https://designersona.vercel.app" target="_blank" rel="noreferrer">Live site <span>↗</span></a><a class="text-link" href="https://github.com/kritarthranjan/graphic-designer-app" target="_blank" rel="noreferrer">Source <span>↗</span></a></div>
-          </article>
         </div>
+        <p class="pages-status" id="pages-status" role="status">Finding published GitHub Pages sites…</p>
         <p class="empty" id="empty">No projects match that search. Try another word.</p>
         <div class="all-projects"><a class="button secondary" href="https://github.com/kritarthranjan?tab=repositories" target="_blank" rel="noreferrer">See all projects on GitHub ↗</a></div>
       </section>
@@ -164,13 +156,14 @@
     <footer><span>Made by Kritarth Ranjan</span><a href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">Find me on GitHub ↗</a></footer>
   </div>
   <script>
-    const cards = [...document.querySelectorAll('.card')];
+    let cards = [...document.querySelectorAll('.card')];
     const filters = [...document.querySelectorAll('.filter')];
     const search = document.getElementById('search');
     const empty = document.getElementById('empty');
     let category = 'all';
 
     function updateProjects() {
+      cards = [...document.querySelectorAll('.card')];
       const query = search.value.trim().toLowerCase();
       let visible = 0;
       for (const card of cards) {
@@ -187,6 +180,65 @@
       updateProjects();
     }));
     search.addEventListener('input', updateProjects);
+
+    async function loadPublishedPages() {
+      const status = document.getElementById('pages-status');
+      const grid = document.getElementById('project-grid');
+
+      try {
+        const response = await fetch('https://api.github.com/users/kritarthranjan/repos?per_page=100&sort=updated');
+        if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+
+        const repositories = (await response.json()).filter(repo =>
+          repo.has_pages &&
+          !repo.fork &&
+          !repo.archived &&
+          !['projects', 'kritarthranjan.github.io', 'Kritarth123-prince'].includes(repo.name)
+        );
+
+        const sites = await Promise.all(repositories.map(async repo => {
+          const response = await fetch(`https://api.github.com/repos/${repo.full_name}/pages`);
+          if (response.status === 404) return null;
+          if (!response.ok) throw new Error(`Could not check ${repo.name} (${response.status})`);
+
+          const page = await response.json();
+          return page.status === 'built' && page.html_url ? { repo, page } : null;
+        }));
+
+        const published = sites.filter(Boolean).sort((a, b) => a.repo.name.localeCompare(b.repo.name));
+        for (const { repo, page } of published) {
+          const card = document.createElement('article');
+          const summary = repo.description || `A live website published from ${repo.name}.`;
+          const category = /\b(ai|ml|machine learning|deep learning|data)\b/i.test(`${repo.name} ${summary}`) ? 'ai' : 'web';
+          card.className = 'card';
+          card.dataset.category = category;
+          card.dataset.search = `${repo.name} ${summary} ${repo.language || ''}`.toLowerCase();
+          card.innerHTML = `
+            <div class="card-top"><span class="symbol" aria-hidden="true"></span><span class="tag"></span></div>
+            <h3></h3><p></p>
+            <div class="card-links">
+              <a class="text-link live-link" target="_blank" rel="noreferrer">Open site <span>↗</span></a>
+              <a class="text-link source-link" target="_blank" rel="noreferrer">Source <span>↗</span></a>
+            </div>`;
+          card.querySelector('.symbol').textContent = repo.name.charAt(0).toUpperCase();
+          card.querySelector('.tag').textContent = `Live · ${repo.language || 'Pages'}`;
+          card.querySelector('h3').textContent = repo.name;
+          card.querySelector('p').textContent = summary;
+          card.querySelector('.live-link').href = page.html_url;
+          card.querySelector('.source-link').href = repo.html_url;
+          grid.append(card);
+        }
+
+        status.textContent = published.length
+          ? `${published.length} published site${published.length === 1 ? '' : 's'} loaded from GitHub.`
+          : 'No published project sites found yet.';
+        updateProjects();
+      } catch (error) {
+        status.textContent = `Could not load published sites: ${error.message}`;
+      }
+    }
+
+    loadPublishedPages();
   </script>
 </body>
 </html>
