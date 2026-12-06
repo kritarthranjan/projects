@@ -150,6 +150,20 @@
     }));
     search.addEventListener('input', updateProjects);
 
+    async function getPageUrl(repo) {
+      const defaultUrl = repo.name === `${repo.owner.login}.github.io`
+        ? `https://${repo.name}/`
+        : `https://${repo.owner.login}.github.io/${repo.name}/`;
+      const response = await fetch(`https://api.github.com/repos/${repo.full_name}/contents/CNAME`);
+
+      if (response.status === 404) return repo.homepage || defaultUrl;
+      if (!response.ok) throw new Error(`Could not read the domain for ${repo.name} (${response.status})`);
+
+      const file = await response.json();
+      const domain = atob(file.content.replace(/\s/g, '')).trim();
+      return `https://${domain}/`;
+    }
+
     async function loadPublishedPages() {
       const status = document.getElementById('pages-status');
       const grid = document.getElementById('project-grid');
@@ -165,17 +179,13 @@
           !['projects', 'Kritarth123-prince'].includes(repo.name)
         );
 
-        const sites = await Promise.all(repositories.map(async repo => {
-          const response = await fetch(`https://api.github.com/repos/${repo.full_name}/pages`);
-          if (response.status === 404) return null;
-          if (!response.ok) throw new Error(`Could not check ${repo.name} (${response.status})`);
+        const published = await Promise.all(repositories.map(async repo => ({
+          repo,
+          url: await getPageUrl(repo)
+        })));
+        published.sort((a, b) => a.repo.name.localeCompare(b.repo.name));
 
-          const page = await response.json();
-          return page.status === 'built' && page.html_url ? { repo, page } : null;
-        }));
-
-        const published = sites.filter(Boolean).sort((a, b) => a.repo.name.localeCompare(b.repo.name));
-        for (const { repo, page } of published) {
+        for (const { repo, url } of published) {
           const card = document.createElement('article');
           const summary = repo.description || `A live website published from ${repo.name}.`;
           const category = /\b(ai|ml|machine learning|deep learning|data)\b/i.test(`${repo.name} ${summary}`) ? 'ai' : 'web';
@@ -193,14 +203,14 @@
           card.querySelector('.tag').textContent = `Live · ${repo.language || 'Pages'}`;
           card.querySelector('h3').textContent = repo.name;
           card.querySelector('p').textContent = summary;
-          card.querySelector('.live-link').href = page.html_url;
+          card.querySelector('.live-link').href = url;
           card.querySelector('.source-link').href = repo.html_url;
           grid.append(card);
         }
 
         status.textContent = published.length
-          ? `${published.length} published site${published.length === 1 ? '' : 's'} loaded from GitHub.`
-          : 'No published project sites found yet.';
+          ? `${published.length} GitHub Pages site${published.length === 1 ? '' : 's'} loaded automatically.`
+          : 'No public project repositories have GitHub Pages enabled yet.';
         updateProjects();
       } catch (error) {
         status.textContent = `Could not load published sites: ${error.message}`;
