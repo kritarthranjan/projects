@@ -1,6 +1,31 @@
 {
     "projects": [
         {
+            "name": "AIMarkLens - A Windows app to inspect AI watermarks, Content Credentials, and hidden metadata",
+            "title": "",
+            "description": "AIMarkLens is a Windows desktop application that helps investigate AI-generated content and digital provenance in images and text. It analyzes C2PA Content Credentials, EXIF, XMP and IPTC metadata, AI generator information, hidden pixel data, invisible Unicode characters and watermark signals. Features include Image Lab, Text Lab, file comparison, forensic analysis, detailed reports and optional online verification through Google SynthID, Hive and other services. Built with Python and PySide6, AIMarkLens preserves original files through read-only analysis and SHA-256 integrity checks.",
+            "image": "images/showcase_1796675375_125ebdc1.png",
+            "technologies": [
+                "Python 3.12",
+                "PySide6",
+                "Qt 6",
+                "NumPy",
+                "OpenCV",
+                "Pillow",
+                "ExifTool",
+                "C2PA",
+                "c2patool",
+                "CBOR",
+                "DER",
+                "pytest",
+                "Inno Setup 6",
+                "PowerShell"
+            ],
+            "category": "ai",
+            "live_url": "",
+            "source_url": "https://github.com/kritarthranjan/AIMarkLens.git"
+        },
+        {
             "name": "LLM-Powered-Disease-Symptoms-with-BiomedLM-RAG",
             "title": "",
             "description": "",
