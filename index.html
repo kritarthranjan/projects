@@ -62,6 +62,12 @@
     .text-link { color: var(--green); text-decoration: none; }
     .text-link span { display: inline-block; margin-left: 3px; transition: transform .18s; }
     .text-link:hover span { transform: translate(2px, -2px); }
+    .card-image { width: calc(100% + 44px); aspect-ratio: 16 / 9; object-fit: cover; margin: -22px -22px 18px; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line); background: var(--mint); }
+    .card .card-title { margin: 0 0 8px; color: var(--green-dark); font-weight: 650; }
+    .card p { overflow-wrap: anywhere; white-space: pre-line; }
+    .card h3 { overflow-wrap: anywhere; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .chips li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; }
     .pages-status { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
     .empty { display: none; grid-column: 1/-1; padding: 40px 20px; text-align: center; color: var(--muted); }
     .all-projects { display: flex; justify-content: center; margin: 32px 0 86px; }
@@ -100,7 +106,7 @@
 
       <section id="projects" aria-labelledby="projects-title">
         <div class="section-head">
-          <div><h2 id="projects-title">Projects</h2><p>Public sites currently deployed from my GitHub repositories.</p></div>
+          <div><h2 id="projects-title">Projects</h2><p>A selection of things I’ve built.</p></div>
         </div>
         <div class="tools">
           <div class="filters" role="group" aria-label="Filter projects">
@@ -111,7 +117,7 @@
           <label><span class="visually-hidden" hidden>Search projects</span><input class="search" type="search" id="search" placeholder="Search projects…" aria-label="Search projects"></label>
         </div>
         <div class="grid" id="project-grid" aria-live="polite"></div>
-        <p class="pages-status" id="pages-status" role="status">Finding published GitHub Pages sites…</p>
+        <p class="pages-status" id="pages-status" role="status">Loading projects…</p>
         <p class="empty" id="empty">No projects match that search. Try another word.</p>
         <div class="all-projects"><a class="button secondary" href="https://github.com/kritarthranjan?tab=repositories" target="_blank" rel="noreferrer">See all projects on GitHub ↗</a></div>
       </section>
@@ -125,14 +131,13 @@
     <footer><span>Made by Kritarth Ranjan</span><a href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">Find me on GitHub ↗</a></footer>
   </div>
   <script>
-    let cards = [...document.querySelectorAll('.card')];
+    let cards = [];
     const filters = [...document.querySelectorAll('.filter')];
     const search = document.getElementById('search');
     const empty = document.getElementById('empty');
     let category = 'all';
 
     function updateProjects() {
-      cards = [...document.querySelectorAll('.card')];
       const query = search.value.trim().toLowerCase();
       let visible = 0;
       for (const card of cards) {
@@ -140,7 +145,7 @@
         card.hidden = !match;
         visible += Number(match);
       }
-      empty.style.display = visible ? 'none' : 'block';
+      empty.style.display = cards.length && !visible ? 'block' : 'none';
     }
 
     filters.forEach(button => button.addEventListener('click', () => {
@@ -150,74 +155,92 @@
     }));
     search.addEventListener('input', updateProjects);
 
-    async function getPageUrl(repo) {
-      const defaultUrl = repo.name === `${repo.owner.login}.github.io`
-        ? `https://${repo.name}/`
-        : `https://${repo.owner.login}.github.io/${repo.name}/`;
-      const response = await fetch(`https://api.github.com/repos/${repo.full_name}/contents/CNAME`);
+    // The list is written by the Showcase page in the kritarth.me admin panel.
+    const isWebUrl = value => /^https?:\/\//i.test(value || '');
+    const CATEGORIES = { ai: 'AI & data', web: 'Web & tools' };
 
-      if (response.status === 404) return repo.homepage || defaultUrl;
-      if (!response.ok) throw new Error(`Could not read the domain for ${repo.name} (${response.status})`);
-
-      const file = await response.json();
-      const domain = atob(file.content.replace(/\s/g, '')).trim();
-      return `https://${domain}/`;
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
     }
 
-    async function loadPublishedPages() {
+    function link(label, url) {
+      const anchor = element('a', 'text-link', `${label} `);
+      anchor.href = url;
+      anchor.target = '_blank';
+      anchor.rel = 'noreferrer';
+      anchor.append(element('span', '', '↗'));
+      return anchor;
+    }
+
+    function buildCard(project) {
+      const category = project.category === 'ai' ? 'ai' : 'web';
+      const technologies = project.technologies || [];
+      const card = element('article', 'card');
+      card.dataset.category = category;
+      card.dataset.search = [project.name, project.title, project.description, ...technologies].join(' ').toLowerCase();
+
+      const top = element('div', 'card-top');
+      const symbol = element('span', 'symbol', Array.from(project.name)[0].toUpperCase());
+      symbol.setAttribute('aria-hidden', 'true');
+      top.append(element('span', 'tag', CATEGORIES[category]));
+
+      // Only images published alongside this page, or full web addresses.
+      if (/^images\/[\w.-]+$/.test(project.image) || isWebUrl(project.image)) {
+        const image = element('img', 'card-image');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.addEventListener('error', () => { image.remove(); top.prepend(symbol); });
+        image.src = project.image;
+        card.append(image);
+      } else {
+        top.prepend(symbol);
+      }
+
+      card.append(top, element('h3', '', project.name));
+      if (project.title) card.append(element('p', 'card-title', project.title));
+      if (project.description) card.append(element('p', '', project.description));
+
+      if (technologies.length) {
+        const chips = element('ul', 'chips');
+        chips.append(...technologies.map(name => element('li', '', name)));
+        card.append(chips);
+      }
+
+      const links = element('div', 'card-links');
+      if (isWebUrl(project.live_url)) links.append(link('Open site', project.live_url));
+      if (isWebUrl(project.source_url)) links.append(link('Source', project.source_url));
+      card.append(links);
+      return card;
+    }
+
+    async function loadProjects() {
       const status = document.getElementById('pages-status');
       const grid = document.getElementById('project-grid');
 
       try {
-        const response = await fetch('https://api.github.com/users/kritarthranjan/repos?per_page=100&sort=updated');
-        if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
-
-        const repositories = (await response.json()).filter(repo =>
-          repo.has_pages &&
-          !repo.fork &&
-          !repo.archived &&
-          !['projects', 'Kritarth123-prince'].includes(repo.name)
-        );
-
-        const published = await Promise.all(repositories.map(async repo => ({
-          repo,
-          url: await getPageUrl(repo)
-        })));
-        published.sort((a, b) => a.repo.name.localeCompare(b.repo.name));
-
-        for (const { repo, url } of published) {
-          const card = document.createElement('article');
-          const summary = repo.description || `A live website published from ${repo.name}.`;
-          const category = /\b(ai|ml|machine learning|deep learning|data)\b/i.test(`${repo.name} ${summary}`) ? 'ai' : 'web';
-          card.className = 'card';
-          card.dataset.category = category;
-          card.dataset.search = `${repo.name} ${summary} ${repo.language || ''}`.toLowerCase();
-          card.innerHTML = `
-            <div class="card-top"><span class="symbol" aria-hidden="true"></span><span class="tag"></span></div>
-            <h3></h3><p></p>
-            <div class="card-links">
-              <a class="text-link live-link" target="_blank" rel="noreferrer">Open site <span>↗</span></a>
-              <a class="text-link source-link" target="_blank" rel="noreferrer">Source <span>↗</span></a>
-            </div>`;
-          card.querySelector('.symbol').textContent = repo.name.charAt(0).toUpperCase();
-          card.querySelector('.tag').textContent = `Live · ${repo.language || 'Pages'}`;
-          card.querySelector('h3').textContent = repo.name;
-          card.querySelector('p').textContent = summary;
-          card.querySelector('.live-link').href = url;
-          card.querySelector('.source-link').href = repo.html_url;
-          grid.append(card);
+        // The timestamp stops browsers and the CDN serving an old list.
+        const response = await fetch(`projects.json?v=${Date.now()}`, { cache: 'no-store' });
+        let projects = [];
+        if (response.ok) {
+          projects = (await response.json()).projects || [];
+        } else if (response.status !== 404) {
+          throw new Error(`HTTP ${response.status}`);
         }
 
-        status.textContent = published.length
-          ? `${published.length} GitHub Pages site${published.length === 1 ? '' : 's'} loaded automatically.`
-          : 'No public project repositories have GitHub Pages enabled yet.';
+        cards = projects.filter(project => project && project.name).map(buildCard);
+        grid.append(...cards);
+        status.textContent = cards.length ? '' : 'No projects are published yet.';
         updateProjects();
       } catch (error) {
-        status.textContent = `Could not load published sites: ${error.message}`;
+        status.textContent = 'Could not load the projects. Please try again later.';
+        console.error(error);
       }
     }
 
-    loadPublishedPages();
+    loadProjects();
   </script>
 </body>
 </html>
