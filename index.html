@@ -52,28 +52,39 @@
     .filter[aria-pressed="true"] { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
     .search { width: min(280px, 100%); height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 13px; outline: none; background: white; font: inherit; font-size: 14px; }
     .search:focus { border-color: var(--green); box-shadow: 0 0 0 3px #276b4f1c; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
-    .card { display: flex; min-width: 0; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px #173a2905; transition: transform .18s, box-shadow .18s, border-color .18s; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+    .card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px #173a2905; cursor: pointer; transition: transform .18s, box-shadow .18s, border-color .18s; }
     .card:hover { transform: translateY(-4px); border-color: #c8d9cd; box-shadow: var(--shadow); }
-    .card-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-    .symbol { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: var(--mint); color: var(--green-dark); font-size: 15px; font-weight: 800; }
+    .card-media { display: grid; flex: none; aspect-ratio: 16 / 9; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); background: #f0f3f0; }
+    .card-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .symbol { display: grid; width: 64px; height: 64px; place-items: center; border-radius: 18px; background: var(--mint); color: var(--green-dark); font-size: 26px; font-weight: 800; }
+    .card-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 18px 20px 20px; }
     .tag { padding: 4px 9px; border-radius: 999px; background: #f0f3f0; color: #59665f; font-size: 11px; font-weight: 650; white-space: nowrap; }
-    .card h3 { margin: 19px 0 7px; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .card-links { display: flex; gap: 17px; padding-top: 20px; font-size: 13px; font-weight: 700; }
+    .card h3 { margin: 12px 0 7px; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
+    .card p, .details p { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+    .card .card-title, .details .card-title { margin: 0 0 8px; color: var(--green-dark); font-weight: 650; }
+    .card h3, .card-title, .card-description { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .card h3 { -webkit-line-clamp: 2; }
+    .card .card-title { -webkit-line-clamp: 1; }
+    .card .card-description { -webkit-line-clamp: 3; }
+    .chips { display: flex; max-width: 100%; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .chips li { max-width: 100%; overflow-wrap: anywhere; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; }
+    .card-links { display: flex; flex-wrap: wrap; align-items: center; align-self: stretch; gap: 8px 17px; margin-top: auto; padding-top: 18px; font-size: 13px; font-weight: 700; }
     .text-link { color: var(--green); text-decoration: none; }
     .text-link span { display: inline-block; margin-left: 3px; transition: transform .18s; }
     .text-link:hover span { transform: translate(2px, -2px); }
-    .card-image { width: calc(100% + 44px); aspect-ratio: 16 / 9; object-fit: contain; margin: -22px -22px 18px; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line); background: #f0f3f0; }
-    .card .card-title { margin: 0 0 8px; color: var(--green-dark); font-weight: 650; }
-    .card p { overflow-wrap: anywhere; white-space: pre-line; }
-    .card h3 { overflow-wrap: anywhere; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
-    .chips li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; }
-    .card:not(.expanded) .card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-    .card:not(.expanded) .chips .extra, .card.expanded .chips .rest { display: none; }
-    .card-more { align-self: flex-start; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--green); cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+    .card-more { margin-left: auto; padding: 0; border: 0; background: none; color: var(--green); cursor: pointer; font: inherit; font-weight: 700; }
     .card-more:hover { text-decoration: underline; }
+    .details { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 32px); overflow: auto; padding: 0; border: 0; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 24px 70px #0000004d; }
+    .details::backdrop { background: #101a15a6; }
+    body:has(.details[open]) { overflow: hidden; }
+    .details-image { display: block; width: 100%; max-height: 40vh; object-fit: contain; border-bottom: 1px solid var(--line); background: #f0f3f0; }
+    .details-text { padding: 22px 24px 26px; }
+    .details h2 { margin: 12px 0 10px; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+    .details p.card-description { display: block; font-size: 15px; white-space: pre-line; }
+    .details .card-links { padding-top: 22px; }
+    .details-bar { position: sticky; top: 0; z-index: 1; height: 0; }
+    .details-close { position: absolute; top: 10px; right: 10px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; font-size: 22px; line-height: 1; }
     .pages-status { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
     .empty { display: none; grid-column: 1/-1; padding: 40px 20px; text-align: center; color: var(--muted); }
     .all-projects { display: flex; justify-content: center; margin: 32px 0 86px; }
@@ -84,7 +95,7 @@
     footer a { color: var(--green); text-decoration: none; }
     [hidden] { display: none !important; }
     @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { padding: 74px 0 62px; } }
-    @media (max-width: 560px) { .wrap { width: min(100% - 28px, 1120px); } header { height: 66px; } nav { gap: 13px; font-size: 12px; } nav .nav-about { display: none; } .hero { padding: 62px 0 50px; } .intro { font-size: 16px; } .section-head { align-items: start; flex-direction: column; } .tools { align-items: stretch; flex-direction: column-reverse; } .search { width: 100%; } .grid { grid-template-columns: minmax(0, 1fr); } .about { align-items: start; flex-direction: column; padding: 22px; } footer { flex-direction: column; } }
+    @media (max-width: 560px) { .wrap { width: min(100% - 28px, 1120px); } header { height: 66px; } nav { gap: 13px; font-size: 12px; } nav .nav-about { display: none; } .hero { padding: 62px 0 50px; } .intro { font-size: 16px; } .section-head { align-items: start; flex-direction: column; } .tools { align-items: stretch; flex-direction: column-reverse; } .search { width: 100%; } .grid { grid-template-columns: minmax(0, 1fr); } .details-text { padding: 18px 18px 22px; } .about { align-items: start; flex-direction: column; padding: 22px; } footer { flex-direction: column; } }
     @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -136,6 +147,10 @@
 
     <footer><span>Made by Kritarth Ranjan</span><a href="https://github.com/kritarthranjan" target="_blank" rel="noreferrer">Find me on GitHub ↗</a></footer>
   </div>
+  <dialog class="details" id="details" aria-labelledby="details-title">
+    <div class="details-bar"><button class="details-close" type="button" aria-label="Close">×</button></div>
+    <div id="details-content"></div>
+  </dialog>
   <script>
     let cards = [];
     const filters = [...document.querySelectorAll('.filter')];
@@ -152,18 +167,7 @@
         visible += Number(match);
       }
       empty.style.display = cards.length && !visible ? 'block' : 'none';
-      cards.forEach(refreshToggle);
     }
-
-    // "Show more" appears only when something on the card is actually cut off.
-    function refreshToggle(card) {
-      const toggle = card.querySelector('.card-more');
-      if (card.hidden || card.classList.contains('expanded')) return;
-      const text = card.querySelector('.card-description');
-      const clipped = Boolean(text) && text.scrollHeight > text.clientHeight + 1;
-      toggle.hidden = !clipped && !card.querySelector('.extra');
-    }
-    window.addEventListener('resize', () => cards.forEach(refreshToggle));
 
     filters.forEach(button => button.addEventListener('click', () => {
       category = button.dataset.filter;
@@ -175,7 +179,7 @@
     // The list is written by the Showcase page in the kritarth.me admin panel.
     const isWebUrl = value => /^https?:\/\//i.test(value || '');
     const CATEGORIES = { ai: 'AI & data', web: 'Web & tools' };
-    const CHIP_LIMIT = 6;
+    const CHIP_LIMIT = 4;
 
     function element(tag, className, text) {
       const node = document.createElement(tag);
@@ -193,56 +197,92 @@
       return anchor;
     }
 
-    function buildCard(project) {
-      const category = project.category === 'ai' ? 'ai' : 'web';
-      const technologies = project.technologies || [];
-      const card = element('article', 'card');
-      card.dataset.category = category;
-      card.dataset.search = [project.name, project.title, project.description, ...technologies].join(' ').toLowerCase();
+    const categoryOf = project => project.category === 'ai' ? 'ai' : 'web';
 
-      const top = element('div', 'card-top');
-      const symbol = element('span', 'symbol', Array.from(project.name)[0].toUpperCase());
-      symbol.setAttribute('aria-hidden', 'true');
-      top.append(element('span', 'tag', CATEGORIES[category]));
+    // Only images published alongside this page, or full web addresses.
+    function picture(project, className) {
+      if (!/^images\/[\w.-]+$/.test(project.image) && !isWebUrl(project.image)) return null;
+      const image = element('img', className);
+      image.alt = '';
+      image.src = project.image;
+      return image;
+    }
 
-      // Only images published alongside this page, or full web addresses.
-      if (/^images\/[\w.-]+$/.test(project.image) || isWebUrl(project.image)) {
-        const image = element('img', 'card-image');
-        image.alt = '';
-        image.loading = 'lazy';
-        image.addEventListener('error', () => { image.remove(); top.prepend(symbol); });
-        image.src = project.image;
-        card.append(image);
-      } else {
-        top.prepend(symbol);
-      }
+    function chipList(names, limit) {
+      const chips = element('ul', 'chips');
+      chips.append(...names.slice(0, limit).map(name => element('li', '', name)));
+      if (names.length > limit) chips.append(element('li', '', `+${names.length - limit}`));
+      return chips;
+    }
 
-      card.append(top, element('h3', '', project.name));
-      if (project.title) card.append(element('p', 'card-title', project.title));
-      if (project.description) card.append(element('p', 'card-description', project.description));
-
-      if (technologies.length) {
-        const chips = element('ul', 'chips');
-        chips.append(...technologies.map((name, index) => element('li', index < CHIP_LIMIT ? '' : 'extra', name)));
-        if (technologies.length > CHIP_LIMIT) chips.append(element('li', 'rest', `+${technologies.length - CHIP_LIMIT}`));
-        card.append(chips);
-      }
-
-      const toggle = element('button', 'card-more', 'Show more');
-      toggle.type = 'button';
-      toggle.hidden = true;
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.addEventListener('click', () => {
-        const open = card.classList.toggle('expanded');
-        toggle.textContent = open ? 'Show less' : 'Show more';
-        toggle.setAttribute('aria-expanded', String(open));
-      });
-      card.append(toggle);
-
+    function projectLinks(project) {
       const links = element('div', 'card-links');
       if (isWebUrl(project.live_url)) links.append(link('Open site', project.live_url));
       if (isWebUrl(project.source_url)) links.append(link('Source', project.source_url));
-      card.append(links);
+      return links;
+    }
+
+    const details = document.getElementById('details');
+
+    // Everything the card has no room for.
+    function openDetails(project) {
+      const technologies = project.technologies || [];
+      const text = element('div', 'details-text');
+      const heading = element('h2', '', project.name);
+      heading.id = 'details-title';
+      text.append(element('span', 'tag', CATEGORIES[categoryOf(project)]), heading);
+      if (project.title) text.append(element('p', 'card-title', project.title));
+      text.append(element('p', 'card-description', project.description || 'No description has been added yet.'));
+      if (technologies.length) text.append(chipList(technologies, technologies.length));
+      text.append(projectLinks(project));
+
+      const image = picture(project, 'details-image');
+      if (image) image.addEventListener('error', () => image.remove());
+      document.getElementById('details-content').replaceChildren(...[image, text].filter(Boolean));
+      details.showModal();
+      details.scrollTop = 0;
+    }
+
+    details.querySelector('.details-close').addEventListener('click', () => details.close());
+    // A click on the dimmed area around the pop-up closes it.
+    details.addEventListener('click', event => { if (event.target === details) details.close(); });
+
+    function buildCard(project) {
+      const technologies = project.technologies || [];
+      const card = element('article', 'card');
+      card.dataset.category = categoryOf(project);
+      card.dataset.search = [project.name, project.title, project.description, ...technologies].join(' ').toLowerCase();
+
+      // Every card has the same picture area, with the first letter when there is no image.
+      const media = element('div', 'card-media');
+      const symbol = element('span', 'symbol', Array.from(project.name)[0].toUpperCase());
+      symbol.setAttribute('aria-hidden', 'true');
+      const image = picture(project);
+      if (image) {
+        image.loading = 'lazy';
+        image.addEventListener('error', () => media.replaceChildren(symbol));
+      }
+      media.append(image || symbol);
+
+      const body = element('div', 'card-body');
+      body.append(element('span', 'tag', CATEGORIES[card.dataset.category]), element('h3', '', project.name));
+      if (project.title) body.append(element('p', 'card-title', project.title));
+      if (project.description) body.append(element('p', 'card-description', project.description));
+      if (technologies.length) body.append(chipList(technologies, CHIP_LIMIT));
+
+      const links = projectLinks(project);
+      const more = element('button', 'card-more', 'View details');
+      more.type = 'button';
+      more.setAttribute('aria-haspopup', 'dialog');
+      more.setAttribute('aria-label', `View details of ${project.name}`);
+      links.append(more);
+      body.append(links);
+      card.append(media, body);
+
+      // The whole card opens the pop-up; its links still go straight to their pages.
+      card.addEventListener('click', event => {
+        if (!event.target.closest('a') && !String(window.getSelection())) openDetails(project);
+      });
       return card;
     }
 
