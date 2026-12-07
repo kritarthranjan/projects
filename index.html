@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f6f7f4">
   <meta name="description" content="A selection of projects and experiments by Kritarth Ranjan.">
   <title>Projects — Kritarth Ranjan</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <style>
     :root {
       color-scheme: light;
@@ -50,24 +52,28 @@
     .filter[aria-pressed="true"] { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
     .search { width: min(280px, 100%); height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 13px; outline: none; background: white; font: inherit; font-size: 14px; }
     .search:focus { border-color: var(--green); box-shadow: 0 0 0 3px #276b4f1c; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .card { display: flex; min-height: 244px; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px #173a2905; transition: transform .18s, box-shadow .18s, border-color .18s; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+    .card { display: flex; min-width: 0; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px #173a2905; transition: transform .18s, box-shadow .18s, border-color .18s; }
     .card:hover { transform: translateY(-4px); border-color: #c8d9cd; box-shadow: var(--shadow); }
     .card-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
     .symbol { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: var(--mint); color: var(--green-dark); font-size: 15px; font-weight: 800; }
     .tag { padding: 4px 9px; border-radius: 999px; background: #f0f3f0; color: #59665f; font-size: 11px; font-weight: 650; white-space: nowrap; }
     .card h3 { margin: 19px 0 7px; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
     .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .card-links { display: flex; gap: 17px; margin-top: auto; padding-top: 20px; font-size: 13px; font-weight: 700; }
+    .card-links { display: flex; gap: 17px; padding-top: 20px; font-size: 13px; font-weight: 700; }
     .text-link { color: var(--green); text-decoration: none; }
     .text-link span { display: inline-block; margin-left: 3px; transition: transform .18s; }
     .text-link:hover span { transform: translate(2px, -2px); }
-    .card-image { width: calc(100% + 44px); aspect-ratio: 16 / 9; object-fit: cover; margin: -22px -22px 18px; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line); background: var(--mint); }
+    .card-image { width: calc(100% + 44px); aspect-ratio: 16 / 9; object-fit: contain; margin: -22px -22px 18px; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line); background: #f0f3f0; }
     .card .card-title { margin: 0 0 8px; color: var(--green-dark); font-weight: 650; }
     .card p { overflow-wrap: anywhere; white-space: pre-line; }
     .card h3 { overflow-wrap: anywhere; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
     .chips li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; }
+    .card:not(.expanded) .card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+    .card:not(.expanded) .chips .extra, .card.expanded .chips .rest { display: none; }
+    .card-more { align-self: flex-start; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--green); cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+    .card-more:hover { text-decoration: underline; }
     .pages-status { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
     .empty { display: none; grid-column: 1/-1; padding: 40px 20px; text-align: center; color: var(--muted); }
     .all-projects { display: flex; justify-content: center; margin: 32px 0 86px; }
@@ -78,7 +84,7 @@
     footer a { color: var(--green); text-decoration: none; }
     [hidden] { display: none !important; }
     @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { padding: 74px 0 62px; } }
-    @media (max-width: 560px) { .wrap { width: min(100% - 28px, 1120px); } header { height: 66px; } nav { gap: 13px; font-size: 12px; } nav .nav-about { display: none; } .hero { padding: 62px 0 50px; } .intro { font-size: 16px; } .section-head { align-items: start; flex-direction: column; } .tools { align-items: stretch; flex-direction: column-reverse; } .search { width: 100%; } .grid { grid-template-columns: 1fr; } .card { min-height: 220px; } .about { align-items: start; flex-direction: column; padding: 22px; } footer { flex-direction: column; } }
+    @media (max-width: 560px) { .wrap { width: min(100% - 28px, 1120px); } header { height: 66px; } nav { gap: 13px; font-size: 12px; } nav .nav-about { display: none; } .hero { padding: 62px 0 50px; } .intro { font-size: 16px; } .section-head { align-items: start; flex-direction: column; } .tools { align-items: stretch; flex-direction: column-reverse; } .search { width: 100%; } .grid { grid-template-columns: minmax(0, 1fr); } .about { align-items: start; flex-direction: column; padding: 22px; } footer { flex-direction: column; } }
     @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -146,7 +152,18 @@
         visible += Number(match);
       }
       empty.style.display = cards.length && !visible ? 'block' : 'none';
+      cards.forEach(refreshToggle);
     }
+
+    // "Show more" appears only when something on the card is actually cut off.
+    function refreshToggle(card) {
+      const toggle = card.querySelector('.card-more');
+      if (card.hidden || card.classList.contains('expanded')) return;
+      const text = card.querySelector('.card-description');
+      const clipped = Boolean(text) && text.scrollHeight > text.clientHeight + 1;
+      toggle.hidden = !clipped && !card.querySelector('.extra');
+    }
+    window.addEventListener('resize', () => cards.forEach(refreshToggle));
 
     filters.forEach(button => button.addEventListener('click', () => {
       category = button.dataset.filter;
@@ -158,6 +175,7 @@
     // The list is written by the Showcase page in the kritarth.me admin panel.
     const isWebUrl = value => /^https?:\/\//i.test(value || '');
     const CATEGORIES = { ai: 'AI & data', web: 'Web & tools' };
+    const CHIP_LIMIT = 6;
 
     function element(tag, className, text) {
       const node = document.createElement(tag);
@@ -201,13 +219,25 @@
 
       card.append(top, element('h3', '', project.name));
       if (project.title) card.append(element('p', 'card-title', project.title));
-      if (project.description) card.append(element('p', '', project.description));
+      if (project.description) card.append(element('p', 'card-description', project.description));
 
       if (technologies.length) {
         const chips = element('ul', 'chips');
-        chips.append(...technologies.map(name => element('li', '', name)));
+        chips.append(...technologies.map((name, index) => element('li', index < CHIP_LIMIT ? '' : 'extra', name)));
+        if (technologies.length > CHIP_LIMIT) chips.append(element('li', 'rest', `+${technologies.length - CHIP_LIMIT}`));
         card.append(chips);
       }
+
+      const toggle = element('button', 'card-more', 'Show more');
+      toggle.type = 'button';
+      toggle.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => {
+        const open = card.classList.toggle('expanded');
+        toggle.textContent = open ? 'Show less' : 'Show more';
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      card.append(toggle);
 
       const links = element('div', 'card-links');
       if (isWebUrl(project.live_url)) links.append(link('Open site', project.live_url));
