@@ -1,3 +1,16 @@
 {
-    "projects": []
+    "projects": [
+        {
+            "name": "LLM-Powered-Disease-Symptoms-with-BiomedLM-RAG",
+            "title": "",
+            "description": "",
+            "image": "",
+            "technologies": [
+                "Jupyter Notebook"
+            ],
+            "category": "ai",
+            "live_url": "",
+            "source_url": "https://github.com/kritarthranjan/LLM-Powered-Disease-Symptoms-with-BiomedLM-RAG"
+        }
+    ]
 }
